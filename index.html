@@ -50,14 +50,7 @@ button.pri{background:var(--hem);border-color:var(--hem);color:#fff}
 .pic svg{width:100%;height:auto;display:block}
 .cap{font-size:13px;color:#a7abaf}
 section{border-top:1px solid var(--line)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px)}
-.calg{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .lead{color:var(--mute);max-width:70ch;margin:0 0 18px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:10px;margin:14px 0}
-.stats div{background:var(--panel);border-radius:10px;padding:10px 12px}
-.stats b{display:block;font-size:24px;line-height:1.2}
-.stats span{font-size:13px;color:var(--mute)}
-.stats .hi{background:var(--hem);color:#fff}.stats .hi span{color:#ffe2d9}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel);border-radius:10px;overflow:hidden}
 th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -69,7 +62,7 @@ th{font-weight:500;color:var(--mute);font-size:14px}
 #ctab td{padding:4px 6px}#ctab input{min-width:90px;padding:8px}#ctab td:first-child input{min-width:130px}#ctab input:disabled{opacity:.75}#ctab .x{min-height:40px;padding:4px 12px;border-color:var(--line)}.neg{color:var(--hem)}
 footer{font-size:14px;color:var(--mute)}
 [hidden]{display:none!important}
-@media(max-width:860px){header .wrap,.two,.calg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){header .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}}
 @media(max-width:860px){header .wrap>div:first-child{display:contents}#instRow{order:1}header .calc{order:2}header .wrap>div>p{order:3}header .pic{order:4}}
 </style>
@@ -114,10 +107,7 @@ footer{font-size:14px;color:var(--mute)}
   </table></div>
   <div class="cap" style="color:var(--mute);margin-top:6px">กรอก ΔToF ที่เครื่องวัดได้ และความหนาจริงจาก metallography ที่ตำแหน่งเดียวกัน ผลคำนวณด้านบนใช้เส้น fit จากตารางนี้ ค่าเริ่มต้นคือ Table 1 ของสิทธิบัตร</div>
   <div class="row"><button id="addRow">+ เพิ่มชิ้น Cal</button><button id="clearCal">ล้างตาราง</button><button id="resetCal">คืนค่า Table 1</button><button id="copyCal">คัดลอกผล Cal</button><span id="ccopied" class="cap" style="color:var(--mute)"></span></div>
-  <div class="two calg" style="margin-top:20px">
-    <div class="stats" id="cstats" style="align-content:start;margin:0"></div>
-    <svg id="scat" style="width:100%;height:340px;display:block;background:var(--panel);border-radius:10px" role="img" aria-label="กราฟ calibration: จุดชิ้น Cal และเส้น fit แกนซ้าย µm แกนขวา mil"></svg>
-  </div>
+  <svg id="scat" style="width:100%;height:340px;display:block;margin-top:20px;background:var(--panel);border-radius:10px" role="img" aria-label="กราฟ calibration: จุดชิ้น Cal และเส้น fit แกนซ้าย µm แกนขวา mil"></svg>
 </div></section>
 
 <section class="band" id="refs"><div class="wrap">
@@ -130,7 +120,7 @@ footer{font-size:14px;color:var(--mute)}
   </ul>
 </div></section>
 
-<footer class="band"><div class="wrap">ค่าที่กรอกจะถูกจำไว้ในเครื่องนี้ ผลคำนวณเป็นค่าประมาณ ควรยืนยันด้วย metallography ก่อนใช้ประเมินอายุท่อ<br>เวอร์ชัน 1.4 (14 ธ.ค. 2569)<span id="offline"></span></div></footer>
+<footer class="band"><div class="wrap">ค่าที่กรอกจะถูกจำไว้ในเครื่องนี้ ผลคำนวณเป็นค่าประมาณ ควรยืนยันด้วย metallography ก่อนใช้ประเมินอายุท่อ<br>เวอร์ชัน 1.5 (14 ธ.ค. 2569)<span id="offline"></span></div></footer>
 
 <script>
 {
@@ -234,16 +224,12 @@ function calib(){
   const r=fit(pts);calR=r;
   crow.forEach((_,i)=>{const c=$('cf'+i),e=$('ce'+i);if(!c)return;const p=pts.find(q=>q[3]===i);
     if(p&&Number.isFinite(r.a)){const y=r.a*p[0]+r.b,d=p[1]-y;c.textContent=f(y);e.textContent=(d>0?'+':'')+f(d);e.className=Math.abs(d)>2*(r.see||1e9)?'neg':''}else{c.textContent='';e.textContent=''}});
-  $('cstats').innerHTML=Number.isFinite(r.a)?[
-    ['ความชัน',f(r.a,3),'µm/ns',1],['จุดตัดแกน',f(r.b,1),'µm'],['สูตร mil',`${f(r.a/MIL,4)}·Δ ${r.b<0?'−':'+'} ${f(Math.abs(r.b)/MIL,2)}`,''],
-    ['r',f(r.r,3),''],['R²',f(r.r**2,3),''],['SEE ±',f(r.see),'µm'],['จำนวนชิ้น',r.n,''],['ช่วง ΔToF',`${f(r.lo)}–${f(r.hi)}`,'ns']
-  ].map(([k,x,u,h])=>`<div class="${h?'hi':''}"><b>${x}</b><span>${k} ${u}</span></div>`).join(''):'<div><span>ต้องมีอย่างน้อย 2 ชิ้นที่ ΔToF ต่างกัน</span></div>';
   drawScat(r);return r;
 }
 // round axis: smallest step of 1, 2, 2.5 or 5 × 10^k that covers raw in at most 6 steps
 const axis=raw=>{raw=raw>0?raw:1;const e=Math.floor(Math.log10(raw));for(let k=e-1;k<=e+1;k++)for(const m of [1,2,2.5,5]){const st=m*10**k;if(Math.ceil(raw/st-1e-9)<=6)return{st,top:Math.ceil(raw/st-1e-9)*st}}return{st:raw,top:raw}};
 function drawScat(r){
-  const svg=$('scat'),W=svg.clientWidth||600,H=340;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const svg=$('scat'),W=svg.clientWidth||600,H=Math.round(Math.max(340,Math.min(420,W*.42)));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
   if(!r.p||!r.p.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" font-size="15" fill="var(--mute)" text-anchor="middle">กรอกค่าชิ้น Cal เพื่อดูกราฟ</text>`;return}
   const xs=r.p.map(p=>p[0]),ys=r.p.map(p=>p[1]);
   const ax=axis(Math.max(...xs)*1.05),x1=ax.top;
