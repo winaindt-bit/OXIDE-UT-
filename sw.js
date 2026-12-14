@@ -1,5 +1,5 @@
 // เปลี่ยนเลขเวอร์ชันบรรทัดนี้ทุกครั้งที่แก้ไฟล์ใดๆ ของแอป มือถือจึงจะดึงชุดใหม่
-const CACHE = 'oxide-ut-v1.1';
+const CACHE = 'oxide-ut-v1.4';
 const FILES = [
   "./",
   "index.html",
