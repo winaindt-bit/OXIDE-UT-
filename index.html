@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คำนวณความหนา oxide</title>
+<meta name="theme-color" content="#1d2023">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Oxide UT">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eceae6,#121314);--panel:light-dark(#ffffff,#1c1e20);--ink:light-dark(#16181a,#e9e7e3);--mute:light-dark(#5b6066,#a3a7ab);
+--line:light-dark(#d3d0ca,#33373b);--hem:light-dark(#b23a1f,#e2603f);--mag:#1d2023;--steel:light-dark(#9aa1a8,#6d757c);--warn:light-dark(#fff1cf,#3a2f12);--warnink:light-dark(#6b4a00,#f4d27a);
+--ok:light-dark(#e3f1ea,#15291f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:#1d2023;color:#eeece8}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 6px}
+header p{color:#c3c6c9;max-width:60ch;margin:0}
+.src{font-size:14px;color:#9ea3a8;margin-top:14px}
+.calc{background:var(--panel);color:var(--ink);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:15px;min-height:180px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--hem);outline-offset:2px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--hem);border-color:var(--hem);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:16px 0 4px;padding-top:14px;border-top:1.5px solid var(--line)}
+.big{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1;color:var(--hem)}
+.unit{font-size:20px;font-weight:500}
+.alt{color:var(--mute);font-size:16px}
+.eq{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.msgs{display:grid;gap:6px;margin-top:12px}
+.msg{padding:8px 12px;border-radius:8px;background:var(--warn);color:var(--warnink);font-size:14px}
+.msg.ok{background:var(--ok);color:inherit}
+.pic{display:grid;gap:14px}
+.pic svg{width:100%;height:auto;display:block}
+.cap{font-size:13px;color:#a7abaf}
+section{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px)}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:10px;margin:14px 0}
+.stats div{background:var(--panel);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font-size:24px;line-height:1.2}
+.stats span{font-size:13px;color:var(--mute)}
+.stats .hi{background:var(--hem);color:#fff}.stats .hi span{color:#ffe2d9}
+#box{width:100%;height:150px;display:block;background:var(--panel);border-radius:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel);border-radius:10px;overflow:hidden}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.ref{font-size:15px;color:var(--mute);max-width:75ch}
+.ref li{margin-bottom:6px}
+#ctab td{padding:4px 6px}#ctab input{min-width:90px;padding:8px}#ctab td:first-child input{min-width:130px}#ctab input:disabled{opacity:.75}#ctab .x{min-height:40px;padding:4px 12px;border-color:var(--line)}.neg{color:var(--hem)}
+footer{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:860px){header .wrap,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(max-width:860px){header .wrap>div:first-child{display:contents}#instRow{order:1}header .calc{order:2}header .wrap>div>p{order:3}header .pic{order:4}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <div>
+    <h1>คำนวณความหนา oxide ด้าน steam จาก UT time of flight</h1>
+    <p>กรอก ΔToF ที่เครื่อง UT วัดได้ คือผลต่างเวลาระหว่าง echo จากผิว metal/oxide กับผิว oxide/steam (หัววัดความถี่ ≥ 50 MHz) แล้วแปลงเป็นความหนา oxide ที่แท้จริงด้วย correlation กับผล metallography</p>
+    <div class="row" id="instRow" hidden><button class="pri" id="inst">ติดตั้งเป็นแอป</button><span class="cap" id="instMsg" aria-live="polite"></span></div>
+    <div class="pic" style="margin-top:20px">
+      <svg id="tube" viewBox="0 0 520 236" role="img" aria-label="หน้าตัดท่อและสัญญาณ A-scan"></svg>
+      <div class="cap">ภาพหน้าตัดท่อ (ขยายชั้น oxide ให้เห็น) และ A-scan แบบจำลองตามค่าที่กรอก</div>
+    </div>
+  </div>
+
+  <div class="calc">
+    <h3>ค่าที่วัดได้</h3>
+    <div class="grid">
+      <div><label for="dt">ΔToF (ns)</label><input id="dt" type="number" inputmode="decimal" step="any" value="143"></div>
+      <div><label for="fq">ความถี่หัววัด (MHz)</label><input id="fq" type="number" inputmode="decimal" step="any" value="50"></div>
+    </div>
+    <div class="seg" role="group" aria-label="สูตรที่ใช้">
+      <button id="mPat" aria-pressed="true">สูตรสิทธิบัตร B&amp;W</button>
+      <button id="mCal" aria-pressed="false">Calibration ของฉัน</button>
+    </div>
+    <div class="res">
+      <div><span class="big" id="outUm">–</span> <span class="unit">µm</span></div>
+      <div class="alt"><span id="outMil">–</span> mil · <span id="outMm">–</span> mm</div>
+    </div>
+    <div class="eq" id="eq"></div>
+    <div class="msgs" id="msgs"></div>
+  </div>
+</div></header>
+
+<section class="band" id="multi"><div class="wrap">
+  <h2>หลายจุดรอบท่อ: สรุปแบบ box and whisker</h2>
+  <p class="lead">EPRI Atlas แนะนำให้วัด 6–20 จุดต่อภาพ และรายงานเป็น min, 25%, median, 75%, max แทนค่าเฉลี่ยหรือค่าสูงสุดอย่างเดียว เพราะ oxide หนาไม่เท่ากันและอาจมีบริเวณที่หลุดล่อน (exfoliation) กรอก 1 แถวต่อ 1 จุด: <code>ตำแหน่ง, ΔToF</code> (ΔToF เป็น ns)</p>
+  <div class="two">
+    <div>
+      <label for="pts">จุดวัด (ใช้สูตรเดียวกับด้านบน)</label>
+      <textarea id="pts">0°, 143
+45°, 158
+90°, 95
+135°, 167
+180°, 179
+225°, 207
+270°, 226
+315°, 158</textarea>
+      <div class="cap" style="color:var(--mute)">ค่าตัวอย่าง แทนที่ด้วยค่าที่วัดจริง</div>
+      <div class="row"><button id="copy">คัดลอกผลเป็นตาราง</button><span id="copied" class="cap" style="color:var(--mute)"></span></div>
+    </div>
+    <div>
+      <div class="stats" id="stats"></div>
+      <svg id="box" role="img" aria-label="box and whisker ของความหนา oxide"></svg>
+      <div class="scroll" style="margin-top:12px"><table class="stack" id="ptab"></table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="cal"><div class="wrap">
+  <h2>สร้าง calibration curve ของโรงงานเอง</h2>
+  <p class="lead">สิทธิบัตรระบุว่าความเร็วเสียงใน oxide ไม่แน่นอนและเปลี่ยนตามองค์ประกอบ ToF จึงไม่ให้ความหนาสัมบูรณ์ ต้องตัดท่อตัวอย่างหลายชิ้น วัด ΔToF แล้วตรวจ metallography ที่ตำแหน่งเดียวกัน จากนั้น fit เส้นตรงแบบ least squares ข้อมูลเริ่มต้นคือ Table 1 ของสิทธิบัตร (ท่อ 2¼Cr-1Mo reheater ใช้งาน 219,000 ชม.)</p>
+  <div class="row" style="margin:0 0 10px">
+    <div><label for="cu">หน่วยความหนาจริง (metallography)</label><select id="cu" style="width:auto"><option value="um">µm</option><option value="mil">mil</option><option value="mm">mm</option></select></div>
+  </div>
+  <div class="scroll"><table id="ctab">
+    <thead><tr><th>ชิ้น Cal / ตำแหน่ง</th><th>ΔToF (ns)</th><th>ความหนาจริง</th><th>ค่าจาก fit (µm)</th><th>คลาดเคลื่อน (µm)</th><th></th></tr></thead>
+    <tbody id="cbody"></tbody>
+  </table></div>
+  <div class="cap" style="color:var(--mute);margin-top:6px">กรอก ΔToF ที่เครื่องวัดได้ และความหนาจริงจาก metallography ที่ตำแหน่งเดียวกัน ค่าเริ่มต้นคือ Table 1 ของสิทธิบัตร</div>
+  <div class="row"><button id="addRow">+ เพิ่มชิ้น Cal</button><button class="pri" id="useCal">ใช้ calibration นี้คำนวณ</button><button id="clearCal">ล้างตาราง</button><button id="resetCal">คืนค่า Table 1</button><button id="copyCal">คัดลอกผล Cal</button><span id="ccopied" class="cap" style="color:var(--mute)"></span></div>
+  <div class="two" style="margin-top:20px;grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+    <div class="stats" id="cstats" style="align-content:start;margin:0"></div>
+    <svg id="scat" style="width:100%;height:340px;display:block;background:var(--panel);border-radius:10px" role="img" aria-label="กราฟ calibration: จุดชิ้น Cal เส้น fit และเส้นสิทธิบัตร"></svg>
+  </div>
+</div></section>
+
+<section class="band" id="refs"><div class="wrap">
+  <h2>ที่มาของสูตรและข้อจำกัด</h2>
+  <ul class="ref">
+    <li><b>EP 0 239 275 B1</b> (Babcock &amp; Wilcox, 1992), Measuring oxide scale on inner surfaces of boiler tubes: Oxide (mil) = 0.1619 × ΔToF − 1.42, ΔToF เป็น ns, r = 0.923 จาก 5 จุด; 1 mil = 25.4 µm</li>
+    <li>ต้องใช้ความถี่อย่างน้อย 50 MHz; ที่ 5–10 MHz วัดความหนาไม่ได้ ชั้น oxide ต้องหนาอย่างน้อย 1 ความยาวคลื่น (λ = 5939 m/s ÷ f, ที่ 50 MHz ≈ 119 µm) แอปจะเตือนเมื่อผลบางกว่านี้</li>
+    <li>สูตรของสิทธิบัตรได้จากช่วง ΔToF 95–226 ns (330–838 µm) ค่านอกช่วงนี้เป็นการ extrapolate</li>
+    <li><b>Pint, Wright &amp; Shingledecker, EPRI Atlas of Steamside Oxide Observations</b>: oxide เป็นสองชั้น L1 (spinel ด้านใน) และ L2 (magnetite/haematite ด้านนอก ซึ่งหลุดล่อนได้) ควรวัดหลายจุดและรายงานเป็น box and whisker แยกบริเวณที่หลุดล่อน เอกสารนี้ไม่มีสูตรแปลงค่า UT จึงใช้เป็นแนวทางการสรุปผลเท่านั้น</li>
+  </ul>
+</div></section>
+
+<footer class="band"><div class="wrap">ค่าที่กรอกจะถูกจำไว้ในเครื่องนี้ ผลคำนวณเป็นค่าประมาณ ควรยืนยันด้วย metallography ก่อนใช้ประเมินอายุท่อ<br>เวอร์ชัน 1.0 (14 ธ.ค. 2569)<span id="offline"></span></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MIL=25.4, PAT={a:0.1619*MIL,b:-1.42*MIL,lo:95,hi:226,name:'สิทธิบัตร B&W'};
+const DEF=()=>[['A','143','559'],['D 270°','167','584'],['A 90°','95','330'],['C 180°','179','838'],['B 270°','226','838']].map(([id,d,th])=>({id,d,th}));
+const UF={um:1,mil:MIL,mm:1000};
+let crow=DEF(),cunit='um';
+let mode='pat', cal=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(x,d=0)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const num=v=>v===''||v==null?NaN:+v;
+
+const dif=(a,b)=>{a=num(a);b=num(b);return Number.isFinite(a)&&Number.isFinite(b)?String(+(b-a).toFixed(3)):null};
+const migPts=t=>t.split('\n').map(l=>{const c=l.split(/[,\t;]+/).map(x=>x.trim()),d=c.length>=3?dif(c[1],c[2]):null;return d==null?l:`${c[0]}, ${d}`}).join('\n');
+const load=()=>{try{const s=JSON.parse(localStorage.getItem('oxcalc')||'{}'),old=!s.v;
+  for(const k of ['dt','fq','pts'])if(s[k]!=null)$(k).value=s[k];
+  if(old){const d=dif(s.t1,s.t2);if(d!=null)$('dt').value=d;if(typeof s.pts==='string')$('pts').value=migPts(s.pts)}
+  if(s.mode)mode=s.mode;
+  if(Array.isArray(s.crow))crow=s.crow.map(r=>({id:String(r.id??''),d:(old&&dif(r.t1,r.t2))||String(r.d??''),th:String(r.th??'')}));
+  else if(typeof s.cp==='string')crow=s.cp.split('\n').map(l=>l.split(/[,\t;]+/).map(x=>x.trim())).filter(c=>c.length>=2).map((c,i)=>({id:'Cal '+(i+1),d:c[0],th:c[1]}));
+  if(UF[s.cunit])cunit=s.cunit}catch(e){}};
+const save=()=>{try{const s={v:2,mode,crow,cunit};for(const k of ['dt','fq','pts'])s[k]=$(k).value;localStorage.setItem('oxcalc',JSON.stringify(s))}catch(e){}};
+
+function fit(p){
+  const n=p.length;if(n<2)return{n,p};
+  const mx=p.reduce((s,r)=>s+r[0],0)/n,my=p.reduce((s,r)=>s+r[1],0)/n;
+  let sxx=0,sxy=0,syy=0;for(const[x,y]of p){sxx+=(x-mx)**2;sxy+=(x-mx)*(y-my);syy+=(y-my)**2}
+  if(!sxx)return{n,p};
+  const a=sxy/sxx,b=my-a*mx,r=syy?sxy/Math.sqrt(sxx*syy):1;
+  const xs=p.map(r=>r[0]),sse=p.reduce((s,[x,y])=>s+(y-(a*x+b))**2,0),see=n>2?Math.sqrt(sse/(n-2)):NaN;
+  return{n,p,a,b,r,see,lo:Math.min(...xs),hi:Math.max(...xs),name:'Calibration ของฉัน'};
+}
+const model=()=>mode==='cal'&&cal&&Number.isFinite(cal.a)?cal:PAT;
+const thick=dt=>{const m=model();return m.a*dt+m.b};
+
+function checks(dt,um,fq){
+  const m=model(),out=[];
+  if(!(dt>0)){out.push('กรอก ΔToF ที่มากกว่า 0 ns');return out}
+  if(um<=0)out.push('ผลคำนวณ ≤ 0: ΔToF ต่ำกว่าช่วงที่สูตรใช้ได้');
+  if(fq>0&&fq<50)out.push(`ความถี่ ${f(fq,1)} MHz ต่ำกว่า 50 MHz ที่สิทธิบัตรกำหนด (5–10 MHz วัดความหนาไม่ได้)`);
+  const lam=5939/fq;
+  if(fq>0&&um>0&&um<lam)out.push(`oxide บางกว่า 1 ความยาวคลื่น (≈${f(lam)} µm ที่ ${f(fq,0)} MHz) อาจแยก echo สองตัวไม่ได้`);
+  if(dt<m.lo||dt>m.hi)out.push(`ΔToF อยู่นอกช่วง calibration ${f(m.lo)}–${f(m.hi)} ns (เป็นการ extrapolate)`);
+  return out;
+}
+
+function drawPic(dt,um){
+  const t=Math.max(3,Math.min(34,(um>0?um:0)/30));
+  const cx=105,cy=110,Ro=95,Ri=68;
+  const fl=dt>0?Math.min(1,dt/300):0.4;
+  const x1=250,x2=510,base=170;
+  const e0=x1+20,e1=x1+130,e2=e1+20+fl*90;
+  const pts=[[x1,base],[e0-6,base],[e0,base-120],[e0+6,base+10],[e0+12,base],[e1-5,base],[e1,base-38],[e1+5,base+6],[e1+9,base],[e2-6,base],[e2,base-95],[e2+6,base+8],[e2+11,base],[x2,base]];
+  $('tube').innerHTML=`
+  <circle cx="${cx}" cy="${cy}" r="${Ro}" fill="#8e969d"/><circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="#c9ced2" stroke-width="2"/>
+  <circle cx="${cx}" cy="${cy}" r="${Ri}" fill="#2c3033"/>
+  <circle cx="${cx}" cy="${cy}" r="${Ri-t/2}" fill="none" stroke="#b23a1f" stroke-width="${t}"/>
+  <circle cx="${cx}" cy="${cy}" r="${Ri-t}" fill="#4d6f86"/>
+  <text x="${cx}" y="${cy+4}" fill="#e6eef3" font-size="13" text-anchor="middle">steam</text>
+  <rect x="${cx-10}" y="2" width="20" height="14" rx="3" fill="#eeece8"/>
+  <line x1="${cx}" y1="16" x2="${cx}" y2="${cy-Ri+t+2}" stroke="#eeece8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="${cx+16}" y="13" fill="#eeece8" font-size="12">หัววัด ≥50 MHz</text>
+  <text x="${cx-Ro+4}" y="${cy+Ro+18}" fill="#c3c6c9" font-size="12">เหล็กท่อ</text>
+  <text x="${cx+30}" y="${cy+Ro+18}" fill="#e2603f" font-size="12">oxide ${um>0?f(um)+' µm':''}</text>
+  <line x1="${x1}" y1="${base}" x2="${x2}" y2="${base}" stroke="#5b6066"/>
+  <polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#eeece8" stroke-width="2"/>
+  <text x="${e0}" y="${base-126}" fill="#c3c6c9" font-size="12" text-anchor="middle">ผิวนอก</text>
+  <text x="${e1-6}" y="${base-46}" fill="#c3c6c9" font-size="12" text-anchor="end">metal/oxide</text>
+  <text x="${Math.min(e2,474)}" y="${base-101}" fill="#c3c6c9" font-size="12" text-anchor="middle">oxide/steam</text>
+  <line x1="${e1}" y1="${base+22}" x2="${e2}" y2="${base+22}" stroke="#e2603f" stroke-width="2"/>
+  <line x1="${e1}" y1="${base+16}" x2="${e1}" y2="${base+28}" stroke="#e2603f" stroke-width="2"/><line x1="${e2}" y1="${base+16}" x2="${e2}" y2="${base+28}" stroke="#e2603f" stroke-width="2"/>
+  <text x="${(e1+e2)/2}" y="${base+44}" fill="#e2603f" font-size="12" text-anchor="middle">ΔToF ${dt>0?f(dt,1)+' ns':''}</text>`;
+}
+
+function single(){
+  const dt=+$('dt').value,fq=+$('fq').value,um=thick(dt),m=model();
+  const ok=dt>0&&um>0;
+  $('outUm').textContent=ok?f(um):'–';
+  $('outMil').textContent=ok?f(um/MIL,1):'–';
+  $('outMm').textContent=ok?f(um/1000,3):'–';
+  $('eq').textContent=`${m.name}: t(µm) = ${f(m.a,4)} × ΔToF ${m.b<0?'−':'+'} ${f(Math.abs(m.b),2)}   [= ${f(m.a/MIL,4)} × ΔToF ${m.b<0?'−':'+'} ${f(Math.abs(m.b)/MIL,3)} mil]`;
+  const c=checks(dt,um,fq);
+  $('msgs').innerHTML=c.length?c.map(x=>`<div class="msg">${esc(x)}</div>`).join(''):'<div class="msg ok">อยู่ในช่วงที่สูตรใช้ได้</div>';
+  drawPic(dt,um);
+}
+
+const q=(s,p)=>{const i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+let rows=[];
+function multi(){
+  rows=$('pts').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const c=l.split(/[,\t;]+/).map(s=>s.trim());let loc=c[0],dt=+c[1];
+    if(c.length===1){loc='';dt=+c[0]}
+    const um=thick(dt);return{loc,dt,um,ok:dt>0&&um>0}});
+  const v=rows.filter(r=>r.ok).map(r=>r.um).sort((a,b)=>a-b);
+  const S=v.length?{n:v.length,min:v[0],q1:q(v,.25),med:q(v,.5),q3:q(v,.75),max:v[v.length-1],mean:v.reduce((a,b)=>a+b,0)/v.length}:null;
+  $('stats').innerHTML=S?[['จุดที่ใช้ได้',S.n,''],['min',f(S.min),'µm'],['25%',f(S.q1),'µm'],['median',f(S.med),'µm'],['75%',f(S.q3),'µm'],['max',f(S.max),'µm',1],['mean',f(S.mean),'µm']].map(([k,x,u,h])=>`<div class="${h?'hi':''}"><b>${x}</b><span>${k} ${u}</span></div>`).join(''):'<div><span>ยังไม่มีจุดที่คำนวณได้</span></div>';
+  $('ptab').innerHTML='<thead><tr><th>ตำแหน่ง</th><th>ΔToF ns</th><th>µm</th><th>mil</th></tr></thead><tbody>'+
+    rows.map(r=>`<tr><td>${esc(r.loc)}</td><td>${f(r.dt,1)}</td><td>${r.ok?f(r.um):'ใช้ไม่ได้'}</td><td>${r.ok?f(r.um/MIL,1):''}</td></tr>`).join('')+'</tbody>';
+  drawBox(S);
+}
+function drawBox(S){
+  const svg=$('box'),W=svg.clientWidth||600,H=150;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(!S){svg.innerHTML='';return}
+  const pad=30,lo=Math.min(S.min,0),hi=S.max*1.1||1,x=v=>pad+(v-lo)/(hi-lo)*(W-2*pad),y=60;
+  const ticks=[];const step=Math.pow(10,Math.floor(Math.log10(hi)))/(hi/Math.pow(10,Math.floor(Math.log10(hi)))<3?2:1);
+  for(let t=0;t<=hi;t+=step)ticks.push(t);
+  svg.innerHTML=ticks.map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="20" y2="105" stroke="var(--line)"/><text x="${x(t)}" y="124" font-size="13" fill="var(--mute)" text-anchor="middle">${f(t)}</text>`).join('')+
+  `<line x1="${x(S.min)}" x2="${x(S.max)}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="2"/>
+  <line x1="${x(S.min)}" x2="${x(S.min)}" y1="${y-14}" y2="${y+14}" stroke="var(--ink)" stroke-width="2"/>
+  <line x1="${x(S.max)}" x2="${x(S.max)}" y1="${y-14}" y2="${y+14}" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="${x(S.q1)}" y="${y-22}" width="${Math.max(2,x(S.q3)-x(S.q1))}" height="44" fill="var(--hem)" fill-opacity=".85" stroke="var(--ink)" stroke-width="1.5"/>
+  <line x1="${x(S.med)}" x2="${x(S.med)}" y1="${y-22}" y2="${y+22}" stroke="#fff" stroke-width="3"/>
+  <text x="${W-pad}" y="${H-8}" font-size="13" fill="var(--mute)" text-anchor="end">ความหนา oxide (µm)</text>`;
+}
+
+const rowDt=r=>num(r.d);
+function renderRows(){
+  $('cbody').innerHTML=crow.map((r,i)=>`<tr>
+  <td><input data-i="${i}" data-k="id" value="${esc(r.id)}" aria-label="ชื่อชิ้น ${i+1}"></td>
+  <td><input data-i="${i}" data-k="d" type="number" step="any" inputmode="decimal" value="${esc(r.d)}" aria-label="ΔToF ชิ้น ${i+1}"></td>
+  <td><input data-i="${i}" data-k="th" type="number" step="any" inputmode="decimal" value="${esc(r.th)}" aria-label="ความหนาจริง ชิ้น ${i+1}"></td>
+  <td id="cf${i}"></td><td id="ce${i}"></td>
+  <td><button class="x" data-del="${i}" aria-label="ลบชิ้น ${i+1}">ลบ</button></td></tr>`).join('');
+}
+let calR={};
+function calib(){
+  const k=UF[cunit],pts=[];
+  crow.forEach((r,i)=>{const dt=rowDt(r),th=num(r.th)*k;
+    if(Number.isFinite(dt)&&Number.isFinite(th))pts.push([dt,th,r.id||('#'+(i+1)),i])});
+  const r=fit(pts);calR=r;
+  crow.forEach((_,i)=>{const c=$('cf'+i),e=$('ce'+i);if(!c)return;const p=pts.find(q=>q[3]===i);
+    if(p&&Number.isFinite(r.a)){const y=r.a*p[0]+r.b,d=p[1]-y;c.textContent=f(y);e.textContent=(d>0?'+':'')+f(d);e.className=Math.abs(d)>2*(r.see||1e9)?'neg':''}else{c.textContent='';e.textContent=''}});
+  $('cstats').innerHTML=Number.isFinite(r.a)?[
+    ['ความชัน',f(r.a,3),'µm/ns',1],['จุดตัดแกน',f(r.b,1),'µm'],['สูตร mil',`${f(r.a/MIL,4)}·Δ ${r.b<0?'−':'+'} ${f(Math.abs(r.b)/MIL,2)}`,''],
+    ['r',f(r.r,3),''],['R²',f(r.r**2,3),''],['SEE ±',f(r.see),'µm'],['จำนวนชิ้น',r.n,''],['ช่วง ΔToF',`${f(r.lo)}–${f(r.hi)}`,'ns']
+  ].map(([k,x,u,h])=>`<div class="${h?'hi':''}"><b>${x}</b><span>${k} ${u}</span></div>`).join(''):'<div><span>ต้องมีอย่างน้อย 2 ชิ้นที่ ΔToF ต่างกัน</span></div>';
+  drawScat(r);return r;
+}
+function drawScat(r){
+  const svg=$('scat'),W=svg.clientWidth||600,H=340;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(!r.p||!r.p.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" font-size="15" fill="var(--mute)" text-anchor="middle">กรอกค่าชิ้น Cal เพื่อดูกราฟ</text>`;return}
+  const xs=r.p.map(p=>p[0]),ys=r.p.map(p=>p[1]);
+  const x1=Math.max(...xs)*1.15||1,y1=Math.max(...ys,PAT.a*x1+PAT.b)*1.08||1;
+  const L=56,R=20,T=16,B=44,X=v=>L+v/x1*(W-L-R),Y=v=>H-B-v/y1*(H-T-B);
+  let s='';
+  for(let i=0;i<=5;i++){const xv=x1*i/5,yv=y1*i/5;
+    s+=`<line x1="${L}" x2="${W-R}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--line)"/><text x="${X(xv)}" y="${H-B+18}" font-size="13" fill="var(--mute)" text-anchor="middle">${f(xv)}</text><text x="${L-6}" y="${Y(yv)+4}" font-size="13" fill="var(--mute)" text-anchor="end">${f(yv)}</text>`}
+  s+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="var(--mute)"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="var(--mute)"/>
+  <text x="${W-R}" y="${H-6}" font-size="13" fill="var(--mute)" text-anchor="end">ΔToF (ns)</text><text x="${L+6}" y="${T+12}" font-size="13" fill="var(--mute)">ความหนาจริง (µm)</text>`;
+  const line=(a,b,st,dash,lab,dy)=>{const xa=Math.max(0,-b/a),xe=Math.min(x1,(y1-b)/a);if(!(xe>xa))return'';
+    return`<line x1="${X(xa)}" y1="${Y(a*xa+b)}" x2="${X(xe)}" y2="${Y(a*xe+b)}" stroke="${st}" stroke-width="2.5" ${dash?'stroke-dasharray="7 5"':''}/>
+    <text x="${X(xe)-4}" y="${Y(a*xe+b)+dy}" font-size="13" fill="${st}" text-anchor="end">${lab}</text>`};
+  if(Number.isFinite(r.a)){
+    if(r.see>0){const xa=Math.max(0,-r.b/r.a),xe=x1,o=r.see;s+=`<polygon points="${X(xa)},${Y(Math.max(0,r.a*xa+r.b+o))} ${X(xe)},${Y(Math.min(y1,r.a*xe+r.b+o))} ${X(xe)},${Y(Math.max(0,r.a*xe+r.b-o))} ${X(xa)},${Y(Math.max(0,r.a*xa+r.b-o))}" fill="var(--hem)" fill-opacity=".12"/>`}
+    s+=line(r.a,r.b,'var(--hem)',0,'Calibration ของฉัน',-8)}
+  s+=line(PAT.a,PAT.b,'var(--ink)',1,'เส้นประ: สิทธิบัตร B&W',22);
+  s+=r.p.map(([x,y,id])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="var(--ink)"/><text x="${X(x)+9}" y="${Y(y)+4}" font-size="13" fill="var(--ink)">${esc(id)}</text>`).join('');
+  svg.innerHTML=s;
+}
+
+function setMode(m){mode=m;$('mPat').setAttribute('aria-pressed',m==='pat');$('mCal').setAttribute('aria-pressed',m==='cal');all()}
+function all(){cal=calib();single();multi();save()}
+
+load();$('cu').value=cunit;renderRows();
+for(const id of ['dt','fq','pts'])$(id).addEventListener('input',all);
+$('cbody').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(!crow[i]||!k)return;crow[i][k]=t.value;all()});
+$('cbody').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;crow.splice(+d,1);renderRows();all()});
+$('addRow').addEventListener('click',()=>{crow.push({id:'Cal '+(crow.length+1),d:'',th:''});renderRows();all();$('cbody').lastElementChild.querySelector('input').focus()});
+$('clearCal').addEventListener('click',()=>{crow=[{id:'Cal 1',d:'',th:''}];renderRows();all()});
+$('cu').addEventListener('change',()=>{cunit=$('cu').value;all()});
+$('copyCal').addEventListener('click',async()=>{const k=UF[cunit],r=calR;
+  const t=['ชิ้น\tΔToF (ns)\tความหนาจริง (µm)\tfit (µm)\tคลาดเคลื่อน (µm)',...crow.map(x=>{const dt=rowDt(x),th=num(x.th)*k,y=Number.isFinite(r.a)?r.a*dt+r.b:NaN;return[x.id,f(dt,1),f(th),f(y),f(th-y)].join('\t')}),
+   '',`slope (µm/ns)\t${f(r.a,4)}`,`intercept (µm)\t${f(r.b,2)}`,`r\t${f(r.r,4)}`,`SEE (µm)\t${f(r.see,1)}`].join('\n');
+  try{await navigator.clipboard.writeText(t);$('ccopied').textContent='คัดลอกแล้ว วางใน Excel ได้'}catch(e){$('ccopied').textContent='คัดลอกไม่ได้ในหน้านี้'}});
+$('mPat').addEventListener('click',()=>setMode('pat'));
+$('mCal').addEventListener('click',()=>setMode('cal'));
+$('useCal').addEventListener('click',()=>{setMode('cal');document.querySelector('header').scrollIntoView({behavior:'smooth'})});
+$('resetCal').addEventListener('click',()=>{crow=DEF();cunit='um';$('cu').value='um';renderRows();all()});
+$('copy').addEventListener('click',async()=>{
+  const t=['ตำแหน่ง\tΔToF (ns)\tµm\tmil',...rows.map(r=>[r.loc,f(r.dt,1),r.ok?f(r.um):'',r.ok?f(r.um/MIL,1):''].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='คัดลอกแล้ว วางใน Excel ได้'}catch(e){$('copied').textContent='คัดลอกไม่ได้ในหน้านี้'}
+});
+const ro=new ResizeObserver(()=>{multi();calib()});ro.observe($('box'));
+setMode(mode);
+}
+</script>
+<script>
+{
+const row=document.getElementById('instRow'),btn=document.getElementById('inst'),note=document.getElementById('instMsg'),off=document.getElementById('offline');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.ready.then(()=>{off.textContent=' · พร้อมใช้งานแบบออฟไลน์'}).catch(()=>{});
+}
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;btn.hidden=false;note.textContent='';row.hidden=false});
+btn.addEventListener('click',async()=>{if(!ask)return;ask.prompt();const r=await ask.userChoice.catch(()=>null);ask=null;btn.hidden=true;
+  if(r&&r.outcome==='accepted')note.textContent='กำลังติดตั้ง ดูไอคอนบนหน้าจอหลัก';else row.hidden=true});
+addEventListener('appinstalled',()=>{ask=null;btn.hidden=true;note.textContent='ติดตั้งแล้ว เปิดได้จากไอคอนบนหน้าจอ';row.hidden=false});
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(ios&&!standalone){btn.hidden=true;note.textContent='ติดตั้งบน iPhone/iPad: เปิดหน้านี้ใน Safari แตะปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"';row.hidden=false}
+}
+</script>
+</body>
+</html>
