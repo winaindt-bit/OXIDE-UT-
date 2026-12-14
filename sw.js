@@ -1,21 +1,21 @@
 // เปลี่ยนเลขเวอร์ชันบรรทัดนี้ทุกครั้งที่แก้ไฟล์ใดๆ ของแอป มือถือจึงจะดึงชุดใหม่
-const CACHE = 'oxide-ut-v1.0';
+const CACHE = 'oxide-ut-v1.1';
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "fonts/fonts.css",
-  "fonts/ibm-plex-sans-thai-thai-400-normal.woff2",
-  "fonts/ibm-plex-sans-thai-latin-400-normal.woff2",
-  "fonts/ibm-plex-sans-thai-thai-500-normal.woff2",
-  "fonts/ibm-plex-sans-thai-latin-500-normal.woff2",
-  "fonts/ibm-plex-sans-thai-thai-700-normal.woff2",
-  "fonts/ibm-plex-sans-thai-latin-700-normal.woff2",
-  "fonts/ibm-plex-mono-latin-500-normal.woff2",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
-  "icons/icon-maskable-512.png",
-  "icons/apple-touch-icon.png"
+  "fonts.css",
+  "ibm-plex-sans-thai-thai-400-normal.woff2",
+  "ibm-plex-sans-thai-latin-400-normal.woff2",
+  "ibm-plex-sans-thai-thai-500-normal.woff2",
+  "ibm-plex-sans-thai-latin-500-normal.woff2",
+  "ibm-plex-sans-thai-thai-700-normal.woff2",
+  "ibm-plex-sans-thai-latin-700-normal.woff2",
+  "ibm-plex-mono-latin-500-normal.woff2",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "apple-touch-icon.png"
 ];
 
 self.addEventListener('install', (e) => {
