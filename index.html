@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex San
 header{background:#1d2023;color:#eeece8}
 header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:700}
-h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 16px}
 h3{font-size:18px;margin:0 0 6px}
 header p{color:#c3c6c9;max-width:60ch;margin:0}
 .src{font-size:14px;color:#9ea3a8;margin-top:14px}
@@ -50,7 +50,6 @@ button.pri{background:var(--hem);border-color:var(--hem);color:#fff}
 .pic svg{width:100%;height:auto;display:block}
 .cap{font-size:13px;color:#a7abaf}
 section{border-top:1px solid var(--line)}
-.lead{color:var(--mute);max-width:70ch;margin:0 0 18px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel);border-radius:10px;overflow:hidden}
 th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -72,7 +71,6 @@ footer{font-size:14px;color:var(--mute)}
 <header class="band"><div class="wrap">
   <div>
     <h1>คำนวณความหนา oxide ด้าน steam จาก UT time of flight</h1>
-    <p>กรอก ΔToF ที่เครื่อง UT วัดได้ คือผลต่างเวลาระหว่าง echo จากผิว metal/oxide กับผิว oxide/steam (หัววัดความถี่ ≥ 50 MHz) แล้วแปลงเป็นความหนา oxide ที่แท้จริงด้วย correlation กับผล metallography</p>
     <div class="row" id="instRow" hidden><button class="pri" id="inst">ติดตั้งเป็นแอป</button><span class="cap" id="instMsg" aria-live="polite"></span></div>
     <div class="pic" style="margin-top:20px">
       <svg id="tube" viewBox="0 0 520 236" role="img" aria-label="หน้าตัดท่อและสัญญาณ A-scan"></svg>
@@ -96,8 +94,7 @@ footer{font-size:14px;color:var(--mute)}
 </div></header>
 
 <section class="band" id="cal"><div class="wrap">
-  <h2>สร้าง calibration curve ของโรงงานเอง</h2>
-  <p class="lead">สิทธิบัตรระบุว่าความเร็วเสียงใน oxide ไม่แน่นอนและเปลี่ยนตามองค์ประกอบ ToF จึงไม่ให้ความหนาสัมบูรณ์ ต้องตัดท่อตัวอย่างหลายชิ้น วัด ΔToF แล้วตรวจ metallography ที่ตำแหน่งเดียวกัน จากนั้น fit เส้นตรงแบบ least squares ข้อมูลเริ่มต้นคือ Table 1 ของสิทธิบัตร (ท่อ 2¼Cr-1Mo reheater ใช้งาน 219,000 ชม.)</p>
+  <h2>สร้าง calibration curve</h2>
   <div class="row" style="margin:0 0 10px">
     <div><label for="cu">หน่วยความหนาจริง (metallography)</label><select id="cu" style="width:auto"><option value="um">µm</option><option value="mil">mil</option><option value="mm">mm</option></select></div>
   </div>
@@ -120,7 +117,7 @@ footer{font-size:14px;color:var(--mute)}
   </ul>
 </div></section>
 
-<footer class="band"><div class="wrap">ค่าที่กรอกจะถูกจำไว้ในเครื่องนี้ ผลคำนวณเป็นค่าประมาณ ควรยืนยันด้วย metallography ก่อนใช้ประเมินอายุท่อ<br>เวอร์ชัน 1.5 (14 ธ.ค. 2569)<span id="offline"></span></div></footer>
+<footer class="band"><div class="wrap">ค่าที่กรอกจะถูกจำไว้ในเครื่องนี้ ผลคำนวณเป็นค่าประมาณ ควรยืนยันด้วย metallography ก่อนใช้ประเมินอายุท่อ<br>เวอร์ชัน 1.7 (15 ธ.ค. 2569)<span id="offline"></span></div></footer>
 
 <script>
 {
